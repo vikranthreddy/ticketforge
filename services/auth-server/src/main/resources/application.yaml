@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: auth-server
+server:
+  port: 9000
+  servlet:
+    session:
+      cookie:
+        name: AUTH_SESSION   # avoids cookie clashes with other apps on localhost
+logging:
+  level:
+    org.springframework.security: debug   # turn down later

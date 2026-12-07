@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:          # new prefix in Gateway 4.3+/5.x; old tutorials use spring.cloud.gateway.routes
+          routes:
+            - id: echo
+              uri: http://localhost:8085
+              predicates:
+                - Path=/echo/**
+              filters:
+                - StripPrefix=1          # /echo/anything -> /anything
+            - id: event-catalog
+              uri: ${CATALOG_URI:http://localhost:8081}
+              predicates:
+                - Path=/api/events/**, /api/venues/**
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9000    # must match the token's iss EXACTLY (no trailing slash)
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, gateway
+  endpoint:
+    gateway:
+      access: unrestricted 
