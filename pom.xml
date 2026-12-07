@@ -26,7 +26,7 @@
         <!-- <module>libs/common-events</module> -->
         <!-- <module>libs/common-security</module> -->
         <!-- <module>services/api-gateway</module> -->
-        <!-- <module>services/auth-server</module> -->
+        <module>services/auth-server</module>
         <!-- <module>services/event-catalog-service</module> -->
         <!-- <module>services/inventory-service</module> -->
         <!-- <module>services/queue-service</module> -->

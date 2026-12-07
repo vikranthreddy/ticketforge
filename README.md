@@ -2,7 +2,7 @@
 
 A flash-sale event ticketing platform built as an async-first microservices system. Hundreds of thousands of buyers can hit a sale at once, and the system must never sell the same seat twice.
 
-> **Status:** Phase 0, setup and design. See the [roadmap](#roadmap).
+> **Status:** Phase 1 in progress, foundation and security (Auth Server first). Phase 0 design and ADRs are complete. See the [roadmap](#roadmap).
 
 ## Why this project
 
@@ -89,13 +89,14 @@ ticketforge/
 | [0004](docs/adr/0004-async-first-communication.md) | Async-first inter-service communication |
 | [0005](docs/adr/0005-outbox-pattern.md) | Outbox pattern, starting with Order Service |
 | [0006](docs/adr/0006-technology-baseline.md) | Java 21, Spring Boot 4.2.0, Spring Cloud 2026.0.0 |
+| [0007](docs/adr/0007-auth-server.md) | Spring Authorization Server for identity, no service discovery for now |
 
 ## Roadmap
 
 | Phase | Focus | Weeks |
 |---|---|---|
-| 0 | Setup and design | 1 |
-| 1 | Foundation and security | 2-3 |
+| 0 | Setup and design (done) | 1 |
+| 1 | Foundation and security (in progress) | 2-3 |
 | 2 | Event-driven purchase flow | 4-8 |
 | 3 | Messaging hardening, RabbitMQ and tickets | 9-11 |
 | 4 | Flash-sale hardening | 12-14 |
