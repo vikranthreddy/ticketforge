@@ -2,7 +2,7 @@
 
 A flash-sale event ticketing platform built as an async-first microservices system. Hundreds of thousands of buyers can hit a sale at once, and the system must never sell the same seat twice.
 
-> **Status:** Phase 1 in progress, foundation and security (Auth Server first). Phase 0 design and ADRs are complete. See the [roadmap](#roadmap).
+> **Status:** Phase 1 in progress, foundation and security. The Auth Server and the API Gateway (routing and JWT validation) work end to end. Next: CORS and correlation IDs at the gateway, then the Event Catalog service. See the [roadmap](#roadmap).
 
 ## Why this project
 
@@ -105,9 +105,35 @@ ticketforge/
 | 7 | AWS and CI/CD | 19-22 |
 | 8 | Polish and stretch goals | 23+ |
 
+### Phase 1 progress
+
+- [x] Docker Compose with Postgres and Redis
+- [x] Auth Server: OIDC, three roles, PKCE client for Angular, `roles` claim in access tokens
+- [x] API Gateway: routing (Spring Cloud Gateway, WebFlux)
+- [x] API Gateway: JWT validation, public catalog reads, admin-only actuator
+- [ ] API Gateway: CORS for the Angular app
+- [ ] API Gateway: correlation IDs and structured logging
+- [ ] Event Catalog Service: events and venues CRUD, Flyway, resource-server security
+- [ ] Angular shell: login with Authorization Code + PKCE, route guards, event list
+- [ ] Tag `v0.1-foundation`
+
 ## Running locally
 
-Coming in Phase 1. The goal is a single `docker compose up` that starts the full stack.
+The goal is a single `docker compose up` that starts the full stack. Until then, start the pieces by hand, each in its own terminal, from the repository root:
+
+```bash
+docker compose -f deploy/docker/docker-compose.yml up -d   # Postgres and Redis
+(cd services/auth-server && ./mvnw spring-boot:run)        # Auth Server on :9000
+(cd services/api-gateway && ./mvnw spring-boot:run)        # API Gateway on :8080
+```
+
+| Port | Service |
+|---|---|
+| 8080 | API Gateway, the single entry point for clients |
+| 9000 | Auth Server (issuer `http://localhost:9000`) |
+| 8081 | Event Catalog (planned) |
+
+Development users are `customer`, `organizer` and `admin`, each with the same password as the username. They are kept in memory, and the signing keys are regenerated on every Auth Server restart, so restarting it invalidates all issued tokens.
 
 ## License
 
