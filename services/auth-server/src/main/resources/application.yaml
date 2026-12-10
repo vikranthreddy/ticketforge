@@ -9,4 +9,6 @@ server:
         name: AUTH_SESSION   # avoids cookie clashes with other apps on localhost
 logging:
   level:
-    org.springframework.security: debug   # turn down later
+    org:
+      springframework:
+        security: debug   # turn down later
