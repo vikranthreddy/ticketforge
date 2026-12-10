@@ -1,6 +1,6 @@
 # TicketForge Architecture
 
-Version 1, written in Phase 0. This is a living document.
+Version 1.1: written in Phase 0, updated in Phase 1 with the Auth Server and API Gateway. This is a living document.
 
 ## 1. Goals
 
@@ -47,7 +47,7 @@ Solid arrows are synchronous calls at the edge. Dotted arrows are asynchronous m
 
 | Service | Owns | Publishes | Consumes |
 |---|---|---|---|
-| API Gateway | Routing, rate limits | none | none |
+| API Gateway | Routing, JWT validation, CORS, correlation IDs, rate limits (Phase 4) | none | none |
 | Auth Server | Users, clients, tokens | none | none |
 | Event Catalog | Event, Venue, Section, PriceTier | `EventPublished`, `PriceChanged` | none |
 | Queue Service | Waiting room positions (Redis) | admission signals to the UI over SSE/WebSocket | none |
@@ -130,6 +130,30 @@ sequenceDiagram
   ORD-->>UI: status EXPIRED over SSE
 ```
 
+### 5.4 A request at the edge
+
+Every client request takes this path through the gateway ([ADR-0008](adr/0008-api-gateway.md)):
+
+```mermaid
+sequenceDiagram
+  participant UI as Angular
+  participant GW as API Gateway
+  participant AUTH as Auth Server
+  participant SVC as Service
+
+  Note over GW,AUTH: once, then cached: GET /.well-known/openid-configuration and /oauth2/jwks
+  UI->>GW: request with Authorization: Bearer token
+  GW->>GW: correlation ID: reuse a valid X-Correlation-Id or generate one
+  GW->>GW: CORS check (preflights answered here, before authentication)
+  GW->>GW: validate JWT locally (signature, exp, iss) and apply coarse rules
+  GW->>SVC: forward with Authorization and X-Correlation-Id
+  SVC->>SVC: validate JWT again, fine-grained authorization
+  SVC-->>GW: response
+  GW-->>UI: response with X-Correlation-Id, one access-log line
+```
+
+The browser gets tokens from the Auth Server directly (Authorization Code with PKCE), not through the gateway.
+
 ## 6. Messaging topology (initial)
 
 **Kafka** carries domain events and saga commands. Topics are partitioned by the keys below.
@@ -181,7 +205,7 @@ Every message uses the same envelope:
 
 - Polling outbox publisher vs Debezium: start with polling, revisit in Phase 3.
 - Whether the Queue Service uses WebFlux or MVC with virtual threads.
-- Auth Server: Spring Authorization Server vs Keycloak.
+- ~~Auth Server: Spring Authorization Server vs Keycloak.~~ Decided: Spring Authorization Server ([ADR-0007](adr/0007-auth-server.md)).
 - Kafka on AWS: MSK vs self-managed (Strimzi) on EKS.
 
 ## 10. Decision log
