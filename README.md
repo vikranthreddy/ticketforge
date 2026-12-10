@@ -2,7 +2,7 @@
 
 A flash-sale event ticketing platform built as an async-first microservices system. Hundreds of thousands of buyers can hit a sale at once, and the system must never sell the same seat twice.
 
-> **Status:** Phase 1 in progress, foundation and security. The Auth Server and the API Gateway (routing and JWT validation) work end to end. Next: CORS and correlation IDs at the gateway, then the Event Catalog service. See the [roadmap](#roadmap).
+> **Status:** Phase 1 in progress, foundation and security. The Auth Server and the API Gateway (routing, JWT validation, CORS, correlation IDs) are done. Next: the Event Catalog service. See the [roadmap](#roadmap).
 
 ## Why this project
 
@@ -56,7 +56,7 @@ Solid lines are synchronous calls at the edge. Dotted lines are asynchronous mes
 
 | Service | Responsibility |
 |---|---|
-| API Gateway | Routing, rate limiting, JWT validation |
+| API Gateway | Routing, JWT validation, CORS, correlation IDs, rate limiting |
 | Auth Server | OAuth2/OIDC, roles (customer, organizer, admin) |
 | Event Catalog | Events, venues, pricing |
 | Inventory | Seats and time-limited seat holds |
@@ -90,6 +90,7 @@ ticketforge/
 | [0005](docs/adr/0005-outbox-pattern.md) | Outbox pattern, starting with Order Service |
 | [0006](docs/adr/0006-technology-baseline.md) | Java 21, Spring Boot 4.2.0, Spring Cloud 2026.0.0 |
 | [0007](docs/adr/0007-auth-server.md) | Spring Authorization Server for identity, no service discovery for now |
+| [0008](docs/adr/0008-api-gateway.md) | Reactive API Gateway as the single edge for security, CORS and correlation IDs |
 
 ## Roadmap
 
@@ -111,8 +112,8 @@ ticketforge/
 - [x] Auth Server: OIDC, three roles, PKCE client for Angular, `roles` claim in access tokens
 - [x] API Gateway: routing (Spring Cloud Gateway, WebFlux)
 - [x] API Gateway: JWT validation, public catalog reads, admin-only actuator
-- [ ] API Gateway: CORS for the Angular app
-- [ ] API Gateway: correlation IDs and structured logging
+- [x] API Gateway: CORS for the Angular app
+- [x] API Gateway: correlation IDs and structured logging
 - [ ] Event Catalog Service: events and venues CRUD, Flyway, resource-server security
 - [ ] Angular shell: login with Authorization Code + PKCE, route guards, event list
 - [ ] Tag `v0.1-foundation`
@@ -132,8 +133,21 @@ docker compose -f deploy/docker/docker-compose.yml up -d   # Postgres and Redis
 | 8080 | API Gateway, the single entry point for clients |
 | 9000 | Auth Server (issuer `http://localhost:9000`) |
 | 8081 | Event Catalog (planned) |
+| 8085 | httpbin, an echo service behind the gateway's `/echo/**` test route (optional) |
 
 Development users are `customer`, `organizer` and `admin`, each with the same password as the username. They are kept in memory, and the signing keys are regenerated on every Auth Server restart, so restarting it invalidates all issued tokens.
+
+### Trying the API
+
+```bash
+docker run --rm -p 8085:80 kennethreitz/httpbin            # optional echo service
+TOKEN=$(scripts/get-token.sh customer)                     # Authorization Code + PKCE, needs jq
+curl -i 'localhost:8080/echo/anything' -H "Authorization: Bearer $TOKEN"
+```
+
+[`scripts/get-token.sh`](scripts/get-token.sh) logs in as a development user and prints an access token, with its claims on stderr. The response carries an `X-Correlation-Id` header that also appears in the gateway log. Set `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs` before starting a service to get JSON logs.
+
+Each service has its own README: [Auth Server](services/auth-server/README.md), [API Gateway](services/api-gateway/README.md).
 
 ## License
 
