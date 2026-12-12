@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: event-catalog-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/catalog_db}
+    username: ${DB_USERNAME:ticketforge}
+    password: ${DB_PASSWORD:ticketforge}     # dev default only; real secrets come from Secrets Manager in Phase 7
+  jpa:
+    hibernate:
+      ddl-auto: validate      # Flyway owns the schema; Hibernate only checks it matches
+    open-in-view: false       # no lazy loading during JSON rendering (explained in Lesson 2)
+  threads:
+    virtual:
+      enabled: true           # ADR-0006: Tomcat runs each request on a virtual thread
+
+server:
+  port: 8081                  # the gateway's CATALOG_URI default
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-components: always   # shows db and other health checks
