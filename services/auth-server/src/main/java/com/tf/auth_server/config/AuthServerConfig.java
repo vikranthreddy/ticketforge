@@ -105,8 +105,8 @@ public class AuthServerConfig {
                 .clientId("angular-spa")
                 .clientAuthenticationMethod(ClientAuthenticationMethod.NONE)   // public: no secret
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
-                .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
                 .redirectUri("http://localhost:4200/callback")
+                .redirectUri("http://localhost:4200/silent-renew.html")        // token renewal in a hidden iframe
                 .postLogoutRedirectUri("http://localhost:4200/")
                 .scope(OidcScopes.OPENID)
                 .scope(OidcScopes.PROFILE)
@@ -115,9 +115,9 @@ public class AuthServerConfig {
                         .requireAuthorizationConsent(false)    // no consent screen for our own app
                         .build())
                 .tokenSettings(TokenSettings.builder()
+                        // Spring never issues refresh tokens to a public client.
+                        // The app gets a new access token through the login session instead (prompt=none).
                         .accessTokenTimeToLive(Duration.ofMinutes(15))
-                        .refreshTokenTimeToLive(Duration.ofHours(8))
-                        .reuseRefreshTokens(false)             // rotate refresh tokens
                         .build())
                 .build();
         return new InMemoryRegisteredClientRepository(angular);
