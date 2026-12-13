@@ -1,0 +1,10 @@
+<!doctype html>
+<!-- Loaded in a hidden iframe. Hands the new authorization code to the app around it. -->
+<title>Renewing session</title>
+<script>
+  window.addEventListener('load', () => {
+    if (window.parent !== window) {
+      window.parent.dispatchEvent(new CustomEvent('oidc-silent-renew-message', { detail: window.location }));
+    }
+  });
+</script>

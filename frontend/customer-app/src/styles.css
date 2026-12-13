@@ -1,0 +1,96 @@
+:root {
+  color-scheme: light dark;
+  --width: 56rem;
+  --page: light-dark(#e6ecea, #121a19);
+  --surface: light-dark(#ffffff, #1d2827);
+  --ink: light-dark(#14211f, #e9f0ee);
+  --ink-soft: light-dark(#4d5f5b, #a3b5b1);
+  --accent: light-dark(#0b6b58, #5fd0b4);
+  --on-accent: light-dark(#ffffff, #0c1a17);
+  --stub: light-dark(#f6c945, #e0b63a);
+  --on-stub: #2a2103;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    1rem/1.5 'Avenir Next',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  font-size: 2rem;
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.5rem 1.125rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  filter: brightness(1.1);
+}
+
+.button.quiet {
+  background: transparent;
+  color: var(--accent);
+}
+
+.message {
+  padding: 2rem;
+  background: var(--surface);
+  border-radius: 10px;
+}
+
+.message h1,
+.message h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.375rem;
+}
+
+.message p {
+  margin: 0 0 1.25rem;
+  color: var(--ink-soft);
+}
+
+.message > :last-child {
+  margin-bottom: 0;
+}
+
+.tickets {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

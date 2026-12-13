@@ -14,7 +14,7 @@ Phase 1 also needs a way for the API Gateway to find the services it routes to. 
 **Identity provider.** Build the Auth Server (`services/auth-server`, port 9000) with Spring Authorization Server, which is part of Spring Security 7 and ships through Spring Boot's OAuth2 authorization server starter.
 
 - The Angular app is registered as a public client (no secret) with `requireProofKey(true)`, so PKCE is mandatory.
-- Access tokens are short-lived (15 minutes), refresh tokens rotate, and a token customizer adds a `roles` claim for resource servers to authorize on.
+- Access tokens are short-lived (15 minutes). Spring Authorization Server issues no refresh tokens to public clients, so the app renews through the login session (corrected on 2026-12-12, see [ADR-0010](0010-angular-customer-app.md)). A token customizer adds a `roles` claim for resource servers to authorize on.
 - Users and clients start in memory for development. They move to JDBC storage in `auth_db` once the flow works, and the signing key moves to a keystore or AWS Secrets Manager before more than one instance runs.
 - The issuer URL is `http://localhost:9000` and must match exactly in the Gateway and every resource server.
 
