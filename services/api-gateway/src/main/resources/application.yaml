@@ -6,7 +6,7 @@ spring:
       server:
         webflux:          # new prefix in Gateway 4.3+/5.x; old tutorials use spring.cloud.gateway.routes
           default-filters:
-            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials X-Correlation-Id, RETAIN_FIRST
           routes:
             - id: echo
               uri: http://localhost:8085
